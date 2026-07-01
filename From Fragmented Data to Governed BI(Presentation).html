@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Fragmented Data to Governed BI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* BASE STYLES & TYPOGRAPHY */
+        * { box-sizing: border-box; }
+        body {
+            background-color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            margin: 0;
+            padding: 40px 0;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .slide {
+            background-color: #FDFCF0; /* Cream Background */
+            border-radius: 8px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 1280px;
+            height: 720px;
+            padding: 60px 80px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ACCENTS */
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 10px; height: 100%;
+            background-color: #001F3F; /* Navy Blue */
+            z-index: 10;
+        }
+
+        h1, h2, h3, .slide-title {
+            color: #001F3F;
+            font-family: 'Merriweather', serif;
+            margin: 0;
+        }
+
+        h1 { font-size: 54px; font-weight: 700; line-height: 1.2; margin-bottom: 20px; }
+        .slide-title { font-size: 40px; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 30px; }
+        h3 { font-size: 26px; color: #11CAA0; margin-bottom: 10px; }
+        p, li, td, th { font-size: 18px; line-height: 1.6; color: #334155; }
+        
+        .subtitle { font-size: 24px; color: #64748b; margin-top: 10px; font-weight: 400; }
+        .footnote { position: absolute; bottom: 20px; left: 80px; font-size: 14px; color: #94a3b8; font-style: italic; }
+        .frame-number { position: absolute; bottom: 20px; right: 40px; font-size: 14px; color: #94a3b8; font-weight: bold; }
+
+        /* LAYOUTS */
+        .content { display: flex; flex-direction: column; flex-grow: 1; justify-content: center; width: 100%; }
+        .center-layout { text-align: center; align-items: center; justify-content: center; }
+        .center-layout hr { width: 80px; border: 3px solid #11CAA0; margin-bottom: 30px; }
+        .center-layout h2 { font-size: 64px; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; align-items: start; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; width: 100%; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; width: 100%; }
+
+        /* COMPONENTS */
+        .card { background-color: #fff; padding: 30px; border: 1px solid #e2e8f0; border-radius: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .card .icon { font-size: 32px; color: #001F3F; margin-bottom: 15px; }
+        
+        table { width: 100%; border-collapse: collapse; background: #fff; margin-top: 10px; }
+        th { background-color: #001F3F; color: #fff; text-align: left; padding: 15px; font-family: 'DM Sans', sans-serif; font-size: 16px; }
+        td { padding: 15px; border-bottom: 1px solid #e2e8f0; font-size: 16px; }
+        tr:nth-child(even) td { background-color: #f8fafc; }
+
+        .flow-path { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 20px; border-radius: 8px; border: 1px dashed #cbd5e1; margin-top: 20px; }
+        .flow-step { text-align: center; font-weight: 700; color: #001F3F; font-size: 16px; flex: 1; }
+        .flow-arrow { color: #11CAA0; font-size: 20px; padding: 0 10px; }
+
+        .checklist { list-style: none; padding: 0; }
+        .checklist li { position: relative; padding-left: 40px; margin-bottom: 20px; font-size: 20px; font-weight: 500;}
+        .checklist li::before { content: '\f00c'; font-family: 'FontAwesome'; position: absolute; left: 0; color: #11CAA0; font-size: 24px; }
+        .checklist.pending li::before { content: '\f111'; color: #cbd5e1; font-weight: 400; }
+        
+        .trace-box { background: #001F3F; color: white; padding: 25px; border-radius: 8px; font-family: monospace; font-size: 16px; line-height: 2; margin-top: 20px;}
+        .trace-box span { color: #11CAA0; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="slide center-layout">
+    <div class="content center-layout">
+        <h1>From Fragmented Data to<br>Governed BI</h1>
+        <p class="subtitle">What I did: extract ➔ dbt via AI prompts ➔ Power BI report ➔ feedback loop</p>
+    </div>
+    <div class="footnote">Reusable flow • Case study: Zension | Agent + dbt-ai-guide</div>
+    <div class="frame-number">Frame 1</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">The Story — Four Chapters</h2>
+    <div class="content">
+        <div class="grid-4" style="margin-bottom: 40px;">
+            <div class="card"><div class="icon"><i class="fa-solid fa-database"></i></div><h3>1. Extract</h3><p>Extraction and Load landing zone</p></div>
+            <div class="card"><div class="icon"><i class="fa-solid fa-code"></i></div><h3>2. dbt Prompts</h3><p>Marts via dbt-ai-guide</p></div>
+            <div class="card"><div class="icon"><i class="fa-solid fa-chart-pie"></i></div><h3>3. Power BI</h3><p>Report & PBIP</p></div>
+            <div class="card"><div class="icon"><i class="fa-solid fa-rotate-left"></i></div><h3>4. Feedback</h3><p>Two-pass loop</p></div>
+        </div>
+        <div class="card">
+            <h3>Human Gates Required</h3>
+            <p>1. Approve `design_brief.md` | 2. Confirm Desktop import | 3. Approve wireframe | 4. Approve feedback Pass 1</p>
+        </div>
+    </div>
+    <div class="footnote">Case study: Zension — same flow applies to any domain.</div>
+    <div class="frame-number">Frame 2</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">dbt-ai-guide — The Engine of the Flow</h2>
+    <p class="subtitle">Not a repo you browse — the prompt kit you run</p>
+    <div class="content grid-2">
+        <div>
+            <h3>The Kit (5 Markdown Files)</h3>
+            <ul>
+                <li><code>config.md</code></li>
+                <li><code>requirements.md</code></li>
+                <li><code>design_brief.md</code> (The Contract)</li>
+                <li><code>client_feedback.md</code></li>
+                <li><code>dbt_ai_agent_prompts_generalized.md</code></li>
+            </ul>
+        </div>
+        <div>
+            <h3>The Rules</h3>
+            <ul>
+                <li><strong>Phases 0➔8 + Feedback Re-run:</strong> Copy-paste into Agent; logged in AI_EXECUTION_LOG.md.</li>
+                <li><strong>Strict Rule:</strong> Agent implements <strong>approved design_brief.md only</strong>.</li>
+                <li>Swap `requirements.md` for a new client, methodology stays exactly the same.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footnote">Source of truth after extraction.</div>
+    <div class="frame-number">Frame 3</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Traditional vs AI-assisted</h2>
+    <p class="subtitle">Same Architecture, Different Operator</p>
+    <div class="content">
+        <table>
+            <tr><th>Step</th><th>Traditional (Manual)</th><th>AI-assisted (This Flow)</th></tr>
+            <tr><td><strong>Extraction and Load</strong></td><td>`python run.py` (scripted)</td><td>Same</td></tr>
+            <tr><td><strong>Discovery / Design</strong></td><td>Analyst profiles schema manually</td><td>Agent + MCPs draft `design_brief.md`</td></tr>
+            <tr><td><strong>_sources.yml</strong></td><td>Data Engineer-written YAML</td><td><strong>codegen</strong> `generate_source`</td></tr>
+            <tr><td><strong>Staging</strong></td><td>Data Engineer-written `stg_*.sql`</td><td>Agent + `generate_base_model`</td></tr>
+            <tr><td><strong>Marts / Semantic</strong></td><td>Senior modeler</td><td>Agent + skills from <strong>approved brief</strong></td></tr>
+            <tr><td><strong>Power BI</strong></td><td>Analyst builds every measure/visual</td><td>Analyst imports ➔ Agent DAX ➔ Approve wireframe</td></tr>
+            <tr><td><strong>Changes</strong></td><td>Direct SQL fixes by Data Engineer</td><td>`client_feedback.md` ➔ Two-pass re-run</td></tr>
+        </table>
+    </div>
+    <div class="frame-number">Frame 4</div>
+</div>
+
+<div class="slide center-layout">
+    <div class="content center-layout">
+        <hr>
+        <h2>Chapter 1</h2>
+        <p class="subtitle" style="font-size: 32px; color: #001F3F;">How I Extracted the Data</p>
+        <p>Python Extraction and Load ➔ unified Postgres landing zone</p>
+    </div>
+    <div class="frame-number">Frame 5</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">My Extraction Story</h2>
+    <div class="content">
+        <div class="flow-path">
+            <div class="flow-step">Configure .env (JSON)</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">python run.py</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">Auto-discover tables</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">Extract & Transform</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">Upsert to Postgres</div>
+        </div>
+        <div class="grid-2" style="margin-top: 40px;">
+            <div class="card">
+                <h3>Zero per-table config</h3><h>(no need to set up rules, settings, or formatting for each individual table in a database)</h4>
+                <p>Naming convention standardized to <code>{source}_{table}</code> across all inbound data.</p>
+            </div>
+            <div class="card">
+                <h3>Unified Landing</h3>
+                <p>All sources land in one <code>PG_TARGET_SCHEMA</code>, tagged with sync metadata.</p>
+            </div>
+        </div>
+    </div>
+    <div class="footnote">Repo: github.com/Zahid-Abbas-Ali-Baig/etl</div>
+    <div class="frame-number">Frame 6</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">What Lands in Postgres (Any Engagement)</h2>
+    <div class="content">
+        <table>
+            <tr><th>Pattern</th><th>Generic Example</th><th>Case Study: Zension</th></tr>
+            <tr><td><strong>Source Prefix</strong></td><td><code>{source}_{table}</code></td><td><code>crm_*</code>, <code>payments_*</code></td></tr>
+            <tr><td><strong>Source A</strong></td><td>MySQL operational DB</td><td>MySQL CRM</td></tr>
+            <tr><td><strong>Source B</strong></td><td>PostgreSQL service DB</td><td>PostgreSQL Payments</td></tr>
+            <tr><td><strong>Target Warehouse</strong></td><td>One <code>PG_TARGET_SCHEMA</code></td><td>schema: <code>source</code></td></tr>
+        </table>
+    </div>
+    <div class="frame-number">Frame 7</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">End-to-End Context: Three Repos, One Pipeline</h2>
+    <div class="content">
+        <div class="grid-3">
+            <div class="card">
+                <div class="icon"><i class="fa-solid fa-pipe"></i></div>
+                <h3>1. Extraction and Load</h3>
+                <p>The data pipe only. Extracts from sources to landing schema.</p>
+            </div>
+            <div class="card" style="border: 2px solid #11CAA0;">
+                <div class="icon"><i class="fa-solid fa-book-open-reader"></i></div>
+                <h3>2. dbt-ai-guide</h3>
+                <p><strong>The Critical Engine.</strong> Phased prompts + human gates for marts, semantic, PBI.</p>
+            </div>
+            <div class="card">
+                <div class="icon"><i class="fa-solid fa-vial"></i></div>
+                <h3>3. Proof Run</h3>
+                <p>Where dbt-ai-guide prompts were executed on real data (e.g., <a href="https://github.com/Zahid-Abbas-Ali-Baig/zension-dbt-experiment-v3" target="_blank" rel="noopener">github.com/Zahid-Abbas-Ali-Baig/zension-dbt-experiment-v3</a>).</p>
+            </div>
+        </div>
+    </div>
+    <div class="frame-number">Frame 8</div>
+</div>
+
+<div class="slide center-layout">
+    <div class="content center-layout">
+        <hr>
+        <h2>Chapter 2</h2>
+        <p class="subtitle" style="font-size: 32px; color: #001F3F;">How I Built the Mart Layer with Prompts</p>
+        <p>Phases 0➔7: The critical methodology hub in Agent</p>
+    </div>
+    <div class="frame-number">Frame 9</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Step 1: requirements.md (Business Input)</h2>
+    <p class="subtitle">What the client needs — not how to build it.</p>
+    <div class="content card">
+        <ul style="font-size: 22px;">
+            <li>Written by analyst/stakeholder <strong>before any AI coding</strong>.</li>
+            <li>Contains business goals, pain points, business questions, and constraints.</li>
+            <li><strong>No table lists. No SQL. No schema diagrams.</strong></li>
+            <li>Feeds Phase 1 only (the agent discovers schema separately via MCP).</li>
+        </ul>
+    </div>
+    <div class="frame-number">Frame 10</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Step 2: design_brief.md (The Build Contract)</h2>
+    <p class="subtitle">Phase 1 output ➔ human approval required ➔ Phases 2➔8 implement this file only.</p>
+    <div class="content grid-2">
+        <div>
+            <h3>What it contains:</h3>
+            <ul>
+                <li>KPI/metric definitions with grains</li>
+                <li>Source ➔ staging ➔ mart mapping</li>
+                <li>Join paths and mart list (fct, dim, bridge)</li>
+                <li>Semantic layer metrics + BI page map</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Critical Rules:</h3>
+            <ul>
+                <li><strong>STOP gate:</strong> Human must set `Status: approved` before Phase 2.</li>
+                <li><strong>Disk Truth:</strong> Agent reads approved brief from disk, not chat history.</li>
+                <li><strong>Feedback Pass 1:</strong> Updates brief and <strong>stops</strong> before Pass 2 implements.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="frame-number">Frame 11</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">How I Ran the Prompts (0 to 7)</h2>
+    <div class="content">
+        <table>
+            <tr><th>Phase</th><th>What I did</th><th>Key Output</th></tr>
+            <tr><td><strong>0 Bootstrap</strong></td><td>Attach `config.md`</td><td>DBT Project and Profiles/Pacakges</td></tr>
+            <tr><td><strong>1 Discovery</strong></td><td>Schema discovery + MCP profiling</td><td>`design_brief.md` — <strong>STOP & APPROVE</strong></td></tr>
+            <tr><td><strong>2 Sources</strong></td><td>`generate_source` codegen macro</td><td>`_sources.yml` (not data engineer-written)</td></tr>
+            <tr><td><strong>3 Staging</strong></td><td>Staging models (no joins)</td><td>`stg_source__*`</td></tr>
+            <tr><td><strong>4 Intermediate</strong></td><td>Intermediate (all joins)</td><td>`int_*` views</td></tr>
+            <tr><td><strong>5 Marts</strong></td><td>Mart star schema</td><td>`fct_*`, `dim_*`, `bridge_*`</td></tr>
+            <tr><td><strong>6 Semantic</strong></td><td>Semantic layer + docs</td><td>Governed metrics (Zension: 36)</td></tr>
+            <tr><td><strong>7 Validate</strong></td><td>`Run build → fix/log failures → validate grain → check semantic layer`</td><td>Tests pass (Zension: 206 pass, 45 warn)</td></tr>
+        </table>
+    </div>
+    <div class="frame-number">Frame 12</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Traceability: Brief to Dashboard</h2>
+    <p class="subtitle">If it's on the dashboard, it's in the brief.</p>
+    <div class="content">
+        <div class="trace-box">
+            business question (requirements.md)<br>
+            <span>➔</span> design_brief.md metric definition<br>
+            <span>➔</span> source table <span>➔</span> staging <span>➔</span> intermediate <span>➔</span> mart<br>
+            <span>➔</span> semantic metric <span>➔</span> DAX measure <span>➔</span> Power BI page
+        </div>
+        <div class="card" style="margin-top: 30px;">
+            <p>Phase 8 wireframe maps to brief ➔ report pages ➔ human approves before visuals.</p>
+            <p><strong>Case Study (Zension):</strong> brief metrics ➔ 40 DAX measures ➔ 7 pages.</p>
+        </div>
+    </div>
+    <div class="frame-number">Frame 13</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Building the Layers</h2>
+    <div class="content center-layout">
+        <div class="flow-path" style="width: 100%; margin-bottom: 40px;">
+            <div class="flow-step">Source Schema</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">Staging (No joins)</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">Intermediate (All joins)</div><div class="flow-arrow">➔</div>
+            <div class="flow-step" style="color:#16a34a;">Marts (Star Schema)</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">Semantic Metrics</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">Power BI</div>
+        </div>
+        <div class="grid-3 text-left">
+            <div class="card"><strong>Staging:</strong> Clean source tables — strictly no joins (`stg_source__*`).</div>
+            <div class="card"><strong>Intermediate:</strong> Owns all join logic across tables (`int_*`).</div>
+            <div class="card"><strong>Marts:</strong> Star schema Power BI imports (`fct_*`, `dim_*`, `bridge_*`).</div>
+        </div>
+    </div>
+    <div class="frame-number">Frame 14</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">MCPs + Skills at Each dbt Layer</h2>
+    <div class="content">
+        <table>
+            <tr><th>Layer</th><th>Phase</th><th>MCPs Used</th><th>Agent Skills / Codegen Macros</th></tr>
+            <tr><td><strong>Source (_sources.yml)</strong></td><td>2</td><td>Postgres MCP</td><td><strong>`generate_source`</strong> (codegen)</td></tr>
+            <tr><td><strong>Staging</strong> (no joins)</td><td>3</td><td>Postgres MCP</td><td><strong>`generate_base_model`</strong> (codegen)</td></tr>
+            <tr><td><strong>Intermediate</strong> (all joins)</td><td>4</td><td>Postgres MCP</td><td>`using-dbt-for-analytics-engineering`</td></tr>
+            <tr><td><strong>Marts</strong> (star schema)</td><td>5</td><td>Postgres MCP</td><td>`using-dbt-for-analytics-engineering`</td></tr>
+            <tr><td><strong>Semantic Layer</strong></td><td>6</td><td>—</td><td>`building-dbt-semantic-layer`</td></tr>
+            <tr><td><strong>Validation</strong></td><td>7</td><td>Postgres MCP</td><td>`running-dbt-commands` (`dbt build`)</td></tr>
+        </table>
+    </div>
+    <div class="frame-number">Frame 15</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Mart Layer: What Phase 5 Produced</h2>
+    <p class="subtitle">Generic pattern: fct_* • dim_* • bridge_* grouped by subject area</p>
+    <div class="content grid-2">
+        <div>
+            <table style="margin-top:0;">
+                <tr><th>Subject Area</th><th>Typical Mart Types</th></tr>
+                <tr><td>Sales & Orders</td><td>fact_orders, dim_products, dim_channels</td></tr>
+                <tr><td>Finance & Payments</td><td>fact_invoices, fact_payments, dim_methods</td></tr>
+                <tr><td>Subscriptions</td><td>fact_subscriptions, bridge_product_links</td></tr>
+                <tr><td>Customers</td><td>dim_customers, dim_programs</td></tr>
+            </table>
+        </div>
+        <div class="card">
+            <h3>Case Study: Zension</h3>
+            <ul>
+                <li>24 Mart Models generated</li>
+                <li>23 Semantic Models defined</li>
+                <li>36 Governed Metrics deployed</li>
+            </ul>
+        </div>
+    </div>
+    <div class="frame-number">Frame 16</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Validation: Catching AI Drift Before BI</h2>
+    <p class="subtitle">Speed from AI + safety from phased validation</p>
+    <div class="content">
+        <ul class="checklist">
+            <li><strong>`dbt build --select staging+`</strong> — All tests must pass before BI delivery.</li>
+            <li><strong>Grain Checks:</strong> Row count = distinct primary key (1:1 grain checks).</li>
+            <li><strong>AI Drift Example:</strong> Wrong FK join caught by relationship tests & fixed before entering BI.</li>
+        </ul>
+        <div class="card" style="margin-top: 20px; border-left: 5px solid #001F3F;">
+            <p><strong>Case Study (Zension):</strong> 206 tests pass at error severity (45 warn on documented source DQ orphan FKs). 13 relationship tests downgraded after design-brief alignment. Fixed pre-BI.</p>
+        </div>
+    </div>
+    <div class="frame-number">Frame 17</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">MCP + Skills Overview (Phases 1 to 8)</h2>
+    <div class="content grid-2">
+        <div>
+            <h3>Eyes on live data (MCPs)</h3>
+            <p>Agent reads real schema, preventing hallucinated tables.</p>
+            <ul>
+                <li><strong>Postgres MCP:</strong> Profiles landing, checks grains.</li>
+                <li><strong>MySQL MCP:</strong> Inspects ambiguous source FK paths.</li>
+                <li><strong>Power BI MCP:</strong> Validates measures + queryRefs (Phase 8).</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Hands on CLI (Skills)</h3>
+            <p>Executes dbt commands per prompt phases.</p>
+            <ul>
+                <li>`using-dbt-for-analytics-engineering`</li>
+                <li>`running-dbt-commands`</li>
+                <li>`building-dbt-semantic-layer`</li>
+            </ul>
+        </div>
+    </div>
+    <div class="frame-number">Frame 18</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Quick Reference: Repos + Stack</h2>
+    <div class="content">
+        <table>
+            <tr><th>Role</th><th>Repository</th><th>Link</th></tr>
+            <tr><td><strong>Data Pipe</strong></td><td>Extraction and Load</td><td>github.com/Zahid-Abbas-Ali-Baig/etl</td></tr>
+            <tr><td><strong style="color:#11CAA0;">Source of Truth</strong></td><td><strong>dbt-ai-guide</strong></td><td><strong>github.com/Zahid-Abbas-Ali-Baig/dbt-ai-guide</strong></td></tr>
+            <tr><td><strong>Proof Case</strong></td><td>zension-dbt-experiment-v3</td><td>github.com/Zahid-Abbas-Ali-Baig/zension-dbt-experiment-v3</td></tr>
+        </table>
+        <div class="card" style="margin-top: 30px;">
+            <p><strong>Takeaway:</strong> The proof case proves the prompts on real multi-source data — your client reuses the exact same kit (dbt-ai-guide).</p>
+        </div>
+    </div>
+    <div class="frame-number">Frame 19</div>
+</div>
+
+<div class="slide center-layout">
+    <div class="content center-layout">
+        <hr>
+        <h2>Chapter 3</h2>
+        <p class="subtitle" style="font-size: 32px; color: #001F3F;">How I Create the Power BI Report</p>
+        <p>Human setup + Phase 8 agent prompt</p>
+    </div>
+    <div class="frame-number">Frame 20</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Two-Part Handoff: Human Then Agent</h2>
+    <div class="content grid-2">
+        <div class="card">
+            <h3>1. Human Setup</h3>
+            <ul>
+                <li>Create PBIP folder</li>
+                <li>Import mart tables (`public_marts`)</li>
+                <li>Wire relationships</li>
+                <li>Confirm data refresh works</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>2. Agent Phase 8</h3>
+            <ul>
+                <li>Run Phase 8 prompt in Agent</li>
+                <li>MCP reads TMDL & writes KPIs</li>
+                <li><strong>Proposes wireframe</strong></li>
+                <li>Generates page visual JSON (post-approval)</li>
+            </ul>
+        </div>
+    </div>
+    <div class="frame-number">Frame 21</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Phase 8: Proof Case Results</h2>
+    <p class="subtitle">Reusable process — Zension as validation numbers</p>
+    <div class="content">
+        <ul class="checklist">
+            <li><strong>Wireframe Human Approval</strong> — required before visuals (every engagement).</li>
+            <li><strong>MCP ConnectFolder Validation</strong> — checks tables, measures, relationships, queryRefs.</li>
+            <li><strong>Governed _KPIs.tmdl</strong> — aligns strictly to metrics from `design_brief.md`.</li>
+        </ul>
+        <div class="card" style="margin-top: 30px; background-color: #001F3F; color: white;">
+            <p style="color: white;"><strong>Case study (Zension):</strong> wireframe approved ➔ 40 measures ➔ 7 pages ➔ 106 visuals.</p>
+        </div>
+    </div>
+    <div class="frame-number">Frame 22</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Proof Case Deliverables (Zension)</h2>
+    <p class="subtitle">Pattern every engagement produces</p>
+    <div class="content">
+        <ul class="checklist">
+            <li>PBIP project with TMDL semantic model</li>
+            <li>Governed DAX measures in `_KPIs.tmdl` (Zension: 40)</li>
+            <li>Executive + detail pages (Zension: 7 — Sales, Finance, Subscriptions, All KPI Measures)</li>
+            <li>Visuals wired to semantic metrics (Zension: 106)</li>
+            <li>Wireframe approved before page JSON</li>
+        </ul>
+        <ul class="checklist pending" style="margin-top: 10px;">
+            <li>Human Desktop import + Phase 8 sign-off (Pending final run)</li>
+        </ul>
+    </div>
+    <div class="frame-number">Frame 23</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Page Design Rule (Reusable Pattern)</h2>
+    <div class="content grid-2">
+        <div class="card">
+            <h3>Executive Page</h3>
+            <p>Totals and time trends only. Strictly no dimensional breakdowns.</p>
+        </div>
+        <div class="card">
+            <h3>Detail Pages</h3>
+            <p>Breakdowns by dimension (partner, program, product, customer segment).</p>
+        </div>
+        <div class="card" style="grid-column: span 2;">
+            <p><strong>Golden Rule:</strong> Every visual maps to a governed metric from `design_brief.md`. Same pattern applies to any business.</p>
+        </div>
+    </div>
+    <div class="frame-number">Frame 24</div>
+</div>
+
+<div class="slide center-layout">
+    <div class="content center-layout">
+        <hr>
+        <h2>Chapter 4</h2>
+        <p class="subtitle" style="font-size: 32px; color: #001F3F;">After Delivery: The Feedback Loop</p>
+        <p>Governed changes, not ad-hoc fixes.</p>
+    </div>
+    <div class="frame-number">Frame 25</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">The Feedback Loop Story</h2>
+    <div class="content">
+        <div class="flow-path">
+            <div class="flow-step">1. Deliver v1</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">2. client_feedback.md</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">3. Pass 1 (Docs Only & STOP)</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">4. Approve Brief</div><div class="flow-arrow">➔</div>
+            <div class="flow-step">5. Pass 2 (Implement & Deliver)</div>
+        </div>
+        <table>
+            <tr><th>Stage</th><th>Trigger</th><th>Changes Applied</th></tr>
+            <tr><td><strong>Pass 1</strong></td><td>Default Feedback Re-run</td><td>Docs only (`requirements.md`, `design_brief.md`)</td></tr>
+            <tr><td><strong>Pass 2</strong></td><td>Explicit phrase + approval</td><td>dbt models + BI execution</td></tr>
+        </table>
+    </div>
+    <div class="frame-number">Frame 26</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Why Two-Pass Matters</h2>
+    <div class="content card">
+        <ul class="checklist">
+            <li><strong>Traceable:</strong> Every change tracks from `client_feedback.md` ➔ `design_brief.md` ➔ implementation.</li>
+            <li><strong>No Ad-Hoc Fixes:</strong> Direct fixes on production models are banned — governed re-runs only.</li>
+            <li><strong>Maintainability:</strong> Ensures v2, v3, and beyond use the exact same dbt-ai-guide kit.</li>
+        </ul>
+        <p style="margin-top: 30px; font-style: italic; color: #001F3F;">"Same flow, any business — requirements change, methodology doesn't."</p>
+    </div>
+    <div class="frame-number">Frame 27</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Results: What the Flow Delivered</h2>
+    <div class="content">
+        <ul class="checklist">
+            <li><strong>Extraction and Load:</strong> Multi-source data unified in one landing schema (Zension: CRM + Payments).</li>
+            <li><strong>dbt-ai-guide:</strong> Governed star schema + semantic layer (Zension: 36 metrics, 206 tests pass / 45 warn).</li>
+            <li><strong>Power BI:</strong> Executive + detail report (Zension: 7 pages, 40 measures).</li>
+            <li><strong>Accountability:</strong> Full audit trail permanently logged in `AI_EXECUTION_LOG.md`.</li>
+            <li><strong>Maintainability:</strong> Repeatable feedback loop via Feedback Re-run protocol.</li>
+        </ul>
+    </div>
+    <div class="frame-number">Frame 28</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Full End-to-End Demo</h2>
+    <div class="content grid-2">
+        <div class="card">
+            <h3>Recording Order:</h3>
+            <ol style="font-size: 18px; line-height: 1.8;">
+                <li><code>python run.py</code> (show landing tables)</li>
+                <li>Agent: Phase 0➔1 prompts, approve brief</li>
+                <li>Agent: Phases 2➔7, `dbt build` pass</li>
+                <li>Power BI: Import marts, run Phase 8</li>
+                <li>Open proof-case report (<a href="https://github.com/Zahid-Abbas-Ali-Baig/zension-dbt-experiment-v3/tree/main/powerbi-project" target="_blank" rel="noopener">zension PBIP</a>)</li>
+            </ol>
+        </div>
+        <div class="card center-layout">
+            <iframe src="https://www.dailymotion.com/embed/video/kSSNftPglf84NsHpZ94" title="End-to-end flow demo" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="width: 100%; max-height: 400px; aspect-ratio: 16 / 9; border: none; border-radius: 6px; background: #001F3F;"></iframe>
+            <p style="margin-top: 15px;"><strong>Video:</strong> <a href="https://www.dailymotion.com/video/kSSNftPglf84NsHpZ94" target="_blank" rel="noopener">Watch on Dailymotion</a></p>
+        </div>
+    </div>
+    <div class="frame-number">Frame 29</div>
+</div>
+
+<div class="slide">
+    <h2 class="slide-title">Future Scope</h2>
+    <p class="subtitle">Next evolution of the governed flow</p>
+    <div class="content">
+        <div class="grid-3">
+            <div class="card">
+                <div class="icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>Harden the Feedback Loop</h3>
+                <p>Enforce STOP gates in tooling, structured change intake, mandatory test gate before re-publish.</p>
+            </div>
+            <div class="card">
+                <div class="icon"><i class="fa-solid fa-robot"></i></div>
+                <h3>One-Click AI Agent Runs</h3>
+                <p>Wrap dbt-ai-guide phases in an SDK/automation layer with human approval at each gate (brief, wireframe, feedback Pass 1).</p>
+            </div>
+            <div class="card">
+                <div class="icon"><i class="fa-solid fa-arrows-rotate"></i></div>
+                <h3>Unified Data Refresh</h3>
+                <p>Automatic ETL sync triggers dbt build when source data updates; alert on failure or test regression.</p>
+            </div>
+        </div>
+    </div>
+    <div class="frame-number">Frame 30</div>
+</div>
+
+<div class="slide center-layout">
+    <div class="content center-layout">
+        <h1>Questions?</h1>
+        <p class="subtitle" style="font-size: 28px;">Extract ➔ dbt prompts ➔ Power BI ➔ feedback loop</p>
+        <div style="margin-top: 50px;">
+            <p><strong>Extraction and Load</strong> | <strong>dbt-ai-guide</strong> | <strong>zension-dbt-experiment-v3</strong></p>
+        </div>
+    </div>
+    <div class="frame-number">Frame 31</div>
+</div>
+
+</body>
+</html>
